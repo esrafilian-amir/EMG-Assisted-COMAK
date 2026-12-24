@@ -27,6 +27,10 @@ on:
         description: "Do not run the C++ tests; the Python tests still run, and the programs and the packages are made as usual"
         type: boolean
         default: false
+      publish:
+        description: "Replace the release called latest with this build"
+        type: boolean
+        default: true
 
 jobs:
   windows2019:
