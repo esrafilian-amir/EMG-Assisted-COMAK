@@ -37,7 +37,7 @@ ADD_VEC_OPERATOR_METHODS(SimTK::Vec<6>)
 %include <SWIGSimTK/Mat.h>
 %include <SimTKcommon/SmallMatrix.h> // for typedefs like Mat33.
 namespace SimTK {
-%template(Mat33) Mat<3, 3>;
+%template(Mat33) Mat<3, 3, double>;
 }
 %include <SWIGSimTK/CoordinateAxis.h>
 %include <SWIGSimTK/UnitVec.h>
@@ -305,7 +305,7 @@ namespace SimTK {
 %template(ArrayIndexInt) ArrayIndexTraits<int>;
 }
 
-%include <SWIGSimTK/PolygonalMesh.h>
+%include <SimTKcommon/internal/PolygonalMesh.h>
 %include <SWIGSimTK/DecorativeGeometry.h>
 
 
@@ -352,6 +352,12 @@ namespace SimTK {
         unsigned modifier = 0;
         $self->takeKeyHit(key, modifier);
         return key;
+    }
+}
+%extend PolygonalMesh {
+    void loadFile(const std::string& pathname) {
+    // SWIG cant handle SimTK::String despite autoconversion
+        $self->loadFile(pathname);
     }
 }
 }

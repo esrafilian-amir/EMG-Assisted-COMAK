@@ -953,7 +953,7 @@ try {
 
         // NOT RECOGNIZED
         default :
-            cout<<"Object.UpdateObject: WARN- unrecognized property type."<<endl;
+            log_warn("Object.UpdateObject: WARN- unrecognized property type.");
             break;
         }
     }
@@ -1033,7 +1033,7 @@ void Object::updateXMLNode(SimTK::Xml::Element& aParent,
         // If object is not inlined we don't want to generate node in original document
         // Handle not-inlined objects first.
         if (!aParent.isValid()) {
-            cout<<"Root node must be inlined"<<*this<<endl;
+            log_warn("Root node of an OpenSim::Object must be inlined, skipping XML reading.");
         }
         else {
         // Can we make this more efficient than recreating the node again?
@@ -1211,8 +1211,8 @@ void Object::updateXMLNode(SimTK::Xml::Element& aParent,
             break; 
 
         // NOT RECOGNIZED
-        default :
-            cout<<"Object.UpdateObject: WARN- unrecognized property type."<<endl;
+        default:
+            log_warn("Object.UpdateObject: WARN- unrecognized property type.");
             break;
         }
     }
@@ -1595,10 +1595,11 @@ makeObjectFromFile(const std::string &aFileName)
         // properly
         IO::CwdChanger cwd = IO::CwdChanger::changeToParentOf(aFileName);
         newObject->_document = std::move(doc);
+        // doc is nullptr after this line
         if (newFormat) {
             newObject->updateFromXMLNode(*newObject->_document->getRootElement().element_begin(), newObject->_document->getDocumentVersion());
-        } else {
-            SimTK::Xml::Element e = doc->getRootElement();
+        } else { // Old format
+            SimTK::Xml::Element e = newObject->_document->getRootElement();
             newObject->updateFromXMLNode(e, 10500);
         }
 
@@ -1676,7 +1677,7 @@ std::string Object::dump() const {
     updateXMLNode(elem);
     Object::setSerializeAllDefaults(false);
     doc.getRootElement().node_begin()->writeToString(outString);
-    return std::move(outString);
+    return outString;
 }
 
 
@@ -1747,7 +1748,8 @@ extern "C" OSIMCOMMON_API void RegisterTypes_osimCommon();
 void osimCommonInstantiator::registerDllClasses() 
 { 
         RegisterTypes_osimCommon(); 
-} 
-    
-static osimCommonInstantiator instantiator; 
+}
+#ifndef OPENSIM_DISABLE_STATIC_TYPE_REGISTRATION
+    static osimCommonInstantiator instantiator;
+#endif
 /// @endcond
