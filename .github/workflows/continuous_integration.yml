@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_tests:
-        description: "Do not run the tests (the C++ tests and the Python tests); the programs and the packages are made as usual and the run is much shorter"
+        description: "Do not run the C++ tests (the 144 tests of ctest, which take most of the time); the Python tests still run, and the programs and the packages are made as usual"
         type: boolean
         default: false
       macos:
@@ -246,7 +246,6 @@ jobs:
         mv opensim-core-${{ steps.configure.outputs.version }} $GITHUB_WORKSPACE/../opensim-core-install
 
     - name: Test Python bindings
-      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         # Run the python tests, verbosely.
@@ -398,7 +397,6 @@ jobs:
         path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
-      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         pip3 install ${{ steps.wheel.outputs.full }}
@@ -521,7 +519,6 @@ jobs:
         mv opensim-core-${{ steps.configure.outputs.version }} $GITHUB_WORKSPACE/../opensim-core-install
 
     - name: Test Python bindings
-      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/opensim_dependencies_install/simbody/lib
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
@@ -666,7 +663,6 @@ jobs:
         path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
-      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         pip3 install ${{ steps.wheel.outputs.full }}
