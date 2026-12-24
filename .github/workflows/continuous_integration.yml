@@ -381,17 +381,18 @@ jobs:
       run: |
          cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python/dist
          echo "path=$(ls -1 opensim*.whl | head -n1)" >> $GITHUB_OUTPUT
+         echo "full=$(pwd)/$(ls -1 opensim*.whl | head -n1)" >> $GITHUB_OUTPUT
 
     - name: Upload macOS wheel
       uses: actions/upload-artifact@v4
       with:
         name: ${{ steps.wheel.outputs.path }}
-        path: /Users/runner/work/opensim-core/opensim-core-install/sdk/python/dist/${{ steps.wheel.outputs.path }}
+        path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
-        pip3 install /Users/runner/work/opensim-core/opensim-core-install/sdk/python/dist/${{ steps.wheel.outputs.path }}
+        pip3 install ${{ steps.wheel.outputs.full }}
         # Run the python tests, verbosely.
         python3 -m unittest discover --start-directory opensim/tests --verbose
 
@@ -644,17 +645,18 @@ jobs:
          cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python/dist
          ls -al
          echo "path=$(ls -1 opensim*.whl | head -n1)" >> $GITHUB_OUTPUT
+         echo "full=$(pwd)/$(ls -1 opensim*.whl | head -n1)" >> $GITHUB_OUTPUT
 
     - name: Upload Linux wheel
       uses: actions/upload-artifact@v4
       with:
         name: ${{ steps.wheel.outputs.path }}
-        path: /home/runner/work/opensim-core/opensim-core-install/sdk/Python/dist/${{ steps.wheel.outputs.path }}
+        path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
-        pip3 install /home/runner/work/opensim-core/opensim-core-install/sdk/Python/dist/${{ steps.wheel.outputs.path }}
+        pip3 install ${{ steps.wheel.outputs.full }}
         # Run the python tests, verbosely.
         python3 -m unittest discover --start-directory opensim/tests --verbose
 
