@@ -126,6 +126,10 @@ TEST_CASE("Serialize OpenSim objects") {
             // changing the the optimal_force property inherited by
             // PathActuator leads to an invalid configuration.
             continue;
+        } else if (dynamic_cast<Smith2018ContactMesh*>(clone)) {
+            // Randomizing Smith2018ContactMesh fails because it is
+            // unable to load the nonexistent mesh file 'ABCXYZ'.
+            continue;
         } else if (dynamic_cast<ControlSetController*>(clone)) {
             // Randomizing ControlSetController fails because it is
             // unable to load nonexistent file 'ABCXYZ'.
