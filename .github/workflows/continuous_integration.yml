@@ -6,16 +6,24 @@ on:
   # OpenSim 4.6 is tested without the Run workflow button (GitHub shows that button only when the workflow file on the default branch has it).
   workflow_dispatch:
     inputs:
-      skip_tests:
-        description: "Do not run the C++ tests (the 144 tests of ctest, which take most of the time); the Python tests still run, and the programs and the packages are made as usual"
+      windows:
+        description: "Build on Windows"
+        type: boolean
+        default: true
+      ubuntu24:
+        description: "Build on Ubuntu 24.04"
+        type: boolean
+        default: true
+      ubuntu22:
+        description: "Also build on Ubuntu 22.04"
         type: boolean
         default: false
       macos:
-        description: "Also build for macOS (Apple chip and Intel). GitHub often has no macOS machine for 15 minutes or more, so the default is off"
+        description: "Also build for macOS. GitHub often has no macOS machine for 15 minutes or more, so the default is off"
         type: boolean
         default: false
-      ubuntu22:
-        description: "Also build on Ubuntu 22.04 (its glibc is older, so the programs also run on Ubuntu 22.04, for example in WSL)"
+      skip_tests:
+        description: "Do not run the C++ tests; the Python tests still run, and the programs and the packages are made as usual"
         type: boolean
         default: false
   push:
@@ -29,6 +37,7 @@ concurrency:
 
 jobs:
   windows:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.windows }}
     runs-on: windows-2022
     name: Windows
 
@@ -534,6 +543,7 @@ jobs:
         path: opensim-core-${{ steps.configure.outputs.version }}-ubuntu22.zip
 
   ubuntu24:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.ubuntu24 }}
     name: Ubuntu 24.04
     runs-on: ubuntu-24.04
 
