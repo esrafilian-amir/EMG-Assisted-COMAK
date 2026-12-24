@@ -2,8 +2,12 @@ name: continuous-integration
 
 # syntax https://help.github.com/en/articles/workflow-syntax-for-github-actions
 on:
-  # Started by hand only (Actions tab, Run workflow, then choose the branch). It was started every night, on every pull request and on every push.
+  # Started by hand (Actions tab, Run workflow, then choose the branch), and for now also by every push to this branch, so that the merge of
+  # OpenSim 4.6 is tested without the Run workflow button (GitHub shows that button only when the workflow file on the default branch has it).
   workflow_dispatch:
+  push:
+    branches:
+      - sync-4.6
 
 jobs:
   windows:
