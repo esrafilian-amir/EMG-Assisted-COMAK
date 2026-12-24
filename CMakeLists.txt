@@ -706,6 +706,15 @@ endif()
 
 FIND_PACKAGE(hdf5 HINTS "${hdf5_hint}" COMPONENTS C CXX HL)
 
+# Where the HDF5 libraries are. The config file of hdf5 does not set these two variables on Linux; empty, the search for the libraries below
+# (file(GLOB_RECURSE) in OpenSimInstallDependencyLibraries) started at the root of the file system and took minutes.
+if(NOT HDF5_LIBRARY_DIR)
+    set(HDF5_LIBRARY_DIR "${OPENSIM_DEPENDENCIES_DIR}/hdf5/lib")
+endif()
+if(NOT HDF5_INSTALL_PREFIX)
+    set(HDF5_INSTALL_PREFIX "${OPENSIM_DEPENDENCIES_DIR}/hdf5")
+endif()
+
 OpenSimCopyDependencyDLLsForWin(DEP_NAME hdf5
         DEP_BIN_DIR ${hdf5_DIR}/../../bin)
 
