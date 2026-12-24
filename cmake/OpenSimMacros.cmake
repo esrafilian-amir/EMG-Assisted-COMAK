@@ -175,7 +175,7 @@ function(OpenSimAddLibrary)
     # ----------------
     # http://www.cmake.org/cmake/help/v2.8.9/cmake.html#module:CMakeParseArguments
     set(options VENDORLIB LOWERINCLUDEDIRNAME EXCLUDEFROMPYTHON)
-    set(oneValueArgs KIT AUTHORS INCLUDEINSTALLREL)
+    set(oneValueArgs KIT AUTHORS INCLUDEINSTALLREL EXTERNAL_DEPENDENCY_SYMBOL)
     set(multiValueArgs LINKLIBS INCLUDES SOURCES TESTDIRS INCLUDEDIRS)
     cmake_parse_arguments(
         OSIMADDLIB "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -221,10 +221,11 @@ function(OpenSimAddLibrary)
     # This target links to the libraries provided as arguments to this func.
     target_link_libraries(${OSIMADDLIB_LIBRARY_NAME} ${OSIMADDLIB_LINKLIBS})
 
-    target_compile_definitions(${OSIMADDLIB_LIBRARY_NAME} PUBLIC
-        # `spdlog` transitively uses a deprecated `stdext::checked_array_iterator`
-        $<$<CXX_COMPILER_ID:MSVC>:_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING>
-    )
+    if(OSIMADDLIB_EXTERNAL_DEPENDENCY_SYMBOL)
+        target_compile_definitions(${OSIMADDLIB_LIBRARY_NAME} PUBLIC
+            ${OSIMADDLIB_EXTERNAL_DEPENDENCY_SYMBOL}
+        )
+    endif()
 
     # This is for exporting classes on Windows.
     if(OSIMADDLIB_VENDORLIB)
@@ -390,9 +391,15 @@ function(OpenSimAddTests)
 
         # Copy data files to build directory.
         foreach(data_file ${OSIMADDTESTS_DATAFILES})
-            # This command re-copies the data files if they are modified;
-            # custom commands don't do this.
-            file(COPY "${data_file}" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
+            # This command symlinks the data files
+            # from the source directories into the running directory.
+            # This preserves changes to source files.
+            get_filename_component(FILENAME ${data_file} NAME)
+            add_custom_command(
+                TARGET ${TEST_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E create_symlink
+                    "${data_file}" 
+                    "${CMAKE_CURRENT_BINARY_DIR}/${FILENAME}")
         endforeach()
 
         #if(UNIX)
@@ -598,6 +605,25 @@ function(OpenSimInstallDependencyLibraries PREFIX DEP_LIBS_DIR_WIN
     install(FILES ${LIBS} DESTINATION "${OSIM_DESTINATION}")
 endfunction()
 
+# Function to install the Simbody visualizer on the target platform.
+function(OpenSimInstallVisualizer DEP_LIBS_DIR_WIN
+        DEP_LIBS_DIR_UNIX OSIM_DESTINATION)
+    if(WIN32)
+        set(simbody_visualizer "${DEP_LIBS_DIR_WIN}/simbody-visualizer.exe")
+        install(FILES ${simbody_visualizer} DESTINATION "${OSIM_DESTINATION}/bin")
+    else()
+        if (APPLE)
+            set(simbody_visualizer "${DEP_LIBS_DIR_UNIX}/../libexec/simbody/simbody-visualizer.app")
+            install(DIRECTORY ${simbody_visualizer} DESTINATION "${OSIM_DESTINATION}")
+        else()
+            set(simbody_visualizer "${DEP_LIBS_DIR_UNIX}/../libexec/simbody/simbody-visualizer")
+            install(FILES ${simbody_visualizer} DESTINATION "${OSIM_DESTINATION}")
+            # On Linux, the visualizer is a dynamically linked executable, we need fix rpath
+            execute_process(COMMAND bash "-c" "patchelf --set-rpath '$ORIGIN/:$ORIGIN/../../lib' '${simbody_visualizer}'" OUTPUT_VARIABLE res)
+            message(STATUS "patchelf --set-rpath '$ORIGIN/:.$ORIGIN/../../lib' '${simbody_visualizer}' '${res}'")
+        endif()
+    endif()
+endfunction()
 
 # Copy DLL files from a dependency's installation into the
 # build and install directories. This is a Windows-specific function enabled

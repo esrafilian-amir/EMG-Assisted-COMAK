@@ -131,9 +131,10 @@ macro(OpenSimAddPythonModule)
         # SWIG uses the register keyword, which is deprecated in C++17.
         set(_COMPILE_FLAGS "${_COMPILE_FLAGS} -Wno-deprecated-register")
     endif()
-
+    # SWIG_PYTHON was added to account for generated cxx files failing to compile
+    # due to operators defined in simbody (removed by this symbol) -Ayman 3/25 
     set_source_files_properties("${_output_cxx_file}"
-        PROPERTIES COMPILE_FLAGS "${_COMPILE_FLAGS}")
+        PROPERTIES COMPILE_FLAGS "${_COMPILE_FLAGS} -DSWIG_PYTHON")
 
     add_library(${_libname} SHARED ${_output_cxx_file} ${_output_header_file})
 
@@ -251,11 +252,13 @@ OpenSimPutFileInPythonPackage("${CMAKE_CURRENT_BINARY_DIR}/version.py" opensim)
 
 # Copy setup.py for each build configuration.
 OpenSimPutFileInPythonPackage("${CMAKE_CURRENT_SOURCE_DIR}/setup.py" ".")
-
 # __init__.py.
 OpenSimPutFileInPythonPackage("${CMAKE_CURRENT_SOURCE_DIR}/__init__.py" opensim)
 
 OpenSimPutFileInPythonPackage("${CMAKE_CURRENT_SOURCE_DIR}/report.py" opensim)
+
+OpenSimPutFileInPythonPackage("${CMAKE_CURRENT_SOURCE_DIR}/README.md" opensim)
+
 
 # Test files. If you require more test resource files, list them here.
 foreach(test_file
@@ -321,14 +324,11 @@ if(OPENSIM_WITH_CASADI)
     list(APPEND PYTHON_EXAMPLES_UNITTEST_ARGS
             Moco.exampleKinematicConstraints
             Moco.exampleSlidingMass
-            )
-endif()
-if(OPENSIM_WITH_TROPTER)
-    list(APPEND PYTHON_EXAMPLES_UNITTEST_ARGS
             Moco.exampleOptimizeMass
             Moco.examplePredictAndTrack
             )
 endif()
+
 # Similar as above, but for the example files. These files aren't named as
 # test_*.py, so we must specify a more general search pattern.
 add_test(NAME python_examples
