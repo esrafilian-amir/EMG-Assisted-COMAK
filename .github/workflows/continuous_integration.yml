@@ -7,16 +7,24 @@ name: continuous-integration
 on:
   workflow_dispatch:
     inputs:
-      skip_tests:
-        description: "Do not run the C++ tests (the 144 tests of ctest, which take most of the time); the Python tests still run, and the programs and the packages are made as usual"
+      windows:
+        description: "Build on Windows"
+        type: boolean
+        default: true
+      ubuntu24:
+        description: "Build on Ubuntu 24.04"
+        type: boolean
+        default: true
+      ubuntu22:
+        description: "Also build on Ubuntu 22.04"
         type: boolean
         default: false
       macos:
-        description: "Also build for macOS (Apple chip and Intel). GitHub often has no macOS machine for 15 minutes or more, so the default is off"
+        description: "Also build for macOS. GitHub often has no macOS machine for 15 minutes or more, so the default is off"
         type: boolean
         default: false
-      ubuntu22:
-        description: "Also build on Ubuntu 22.04 (its glibc is older, so the programs also run on Ubuntu 22.04, for example in WSL)"
+      skip_tests:
+        description: "Do not run the C++ tests; the Python tests still run, and the programs and the packages are made as usual"
         type: boolean
         default: false
 
