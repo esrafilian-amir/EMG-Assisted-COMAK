@@ -6,6 +6,10 @@ on:
   # OpenSim 4.6 is tested without the Run workflow button (GitHub shows that button only when the workflow file on the default branch has it).
   workflow_dispatch:
     inputs:
+      skip_tests:
+        description: "Do not run the tests (the C++ tests and the Python tests); the programs and the packages are made as usual and the run is much shorter"
+        type: boolean
+        default: false
       macos:
         description: "Also build for macOS (Apple chip and Intel). GitHub often has no macOS machine for 15 minutes or more, so the default is off"
         type: boolean
@@ -108,6 +112,7 @@ jobs:
         cmake --build . --config Release --target install -- /maxcpucount:4
 
     - name: Test opensim-core
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         chdir $env:GITHUB_WORKSPACE\\build
         ctest --parallel 4 --output-on-failure --build-config Release -E Java_*
@@ -225,6 +230,7 @@ jobs:
         make --jobs 4
 
     - name: Test opensim-core
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../build
         ctest --parallel 4 --output-on-failure
@@ -240,6 +246,7 @@ jobs:
         mv opensim-core-${{ steps.configure.outputs.version }} $GITHUB_WORKSPACE/../opensim-core-install
 
     - name: Test Python bindings
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         # Run the python tests, verbosely.
@@ -357,6 +364,7 @@ jobs:
         make --jobs 4
 
     - name: Test opensim-core
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../build
         ctest --parallel 4 --output-on-failure
@@ -390,6 +398,7 @@ jobs:
         path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         pip3 install ${{ steps.wheel.outputs.full }}
@@ -494,6 +503,7 @@ jobs:
         make --jobs 4
 
     - name: Test opensim-core
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../build
         # TODO: Temporary for python to find Simbody libraries.
@@ -511,6 +521,7 @@ jobs:
         mv opensim-core-${{ steps.configure.outputs.version }} $GITHUB_WORKSPACE/../opensim-core-install
 
     - name: Test Python bindings
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/opensim_dependencies_install/simbody/lib
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
@@ -618,6 +629,7 @@ jobs:
         make --jobs 4
 
     - name: Test opensim-core
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../build
         # TODO: Temporary for python to find Simbody libraries.
@@ -654,6 +666,7 @@ jobs:
         path: ${{ steps.wheel.outputs.full }}
 
     - name: Test Python bindings
+      if: ${{ !inputs.skip_tests && !contains(github.event.head_commit.message, '[skip tests]') }}
       run: |
         cd $GITHUB_WORKSPACE/../opensim-core-install/sdk/Python
         pip3 install ${{ steps.wheel.outputs.full }}
