@@ -1,18 +1,24 @@
 name: continuous-integration
 
 # syntax https://help.github.com/en/articles/workflow-syntax-for-github-actions
+# This file is the one GitHub sees on the default branch. It starts a run only by hand (Actions > continuous-integration > Run workflow); choose the
+# branch to build under "Use workflow from": the run then uses the CI file of THAT branch (for example sync-4.6, whose file has the options below
+# and builds the merge of OpenSim 4.6). Nothing starts by itself: no schedule, no push, no pull request, no tag.
 on:
-  # Run at 8am every Monday.
-  schedule:
-    - cron: '0 8 * * 1'
-  pull_request:
-    branches:
-      - '*'
-  push:
-    branches:
-      - master
-    tags:
-      - '*'
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: "Do not run the C++ tests (the 144 tests of ctest, which take most of the time); the Python tests still run, and the programs and the packages are made as usual"
+        type: boolean
+        default: false
+      macos:
+        description: "Also build for macOS (Apple chip and Intel). GitHub often has no macOS machine for 15 minutes or more, so the default is off"
+        type: boolean
+        default: false
+      ubuntu22:
+        description: "Also build on Ubuntu 22.04 (its glibc is older, so the programs also run on Ubuntu 22.04, for example in WSL)"
+        type: boolean
+        default: false
 
 jobs:
   windows2019:
