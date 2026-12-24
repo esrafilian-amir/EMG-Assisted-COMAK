@@ -26,6 +26,10 @@ on:
         description: "Do not run the C++ tests; the Python tests still run, and the programs and the packages are made as usual"
         type: boolean
         default: false
+      publish:
+        description: "Replace the release called latest with this build"
+        type: boolean
+        default: true
   push:
     branches:
       - sync-4.6
@@ -686,6 +690,56 @@ jobs:
         # bits. So we zip ourselves, even though this causes a double-zip.
         name: opensim-core-${{ steps.configure.outputs.version }}-ubuntu24-linux
         path: opensim-core-${{ steps.configure.outputs.version }}-ubuntu24.zip
+
+  publish:
+    name: Publish the rolling release
+    # One release, called "latest", that is replaced by a manual run (Run workflow) when the box "publish" is ticked. A push never publishes.
+    # It needs a successful Windows and Ubuntu 24.04 build in the same run (a system that was switched off means no release);
+    # Ubuntu 22.04 and macOS are added when they were built and passed.
+    needs: [windows, ubuntu24, ubuntu22, mac_x86_64, mac_arm64]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.publish
+      && needs.windows.result == 'success' && needs.ubuntu24.result == 'success'
+      && contains(fromJSON('["success","skipped"]'), needs.ubuntu22.result)
+      && contains(fromJSON('["success","skipped"]'), needs.mac_x86_64.result)
+      && contains(fromJSON('["success","skipped"]'), needs.mac_arm64.result) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+    - name: Download the builds
+      uses: actions/download-artifact@v4
+      with:
+        pattern: opensim-core-*
+        path: dist
+
+    - name: Replace the "latest" release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        cp "$(ls dist/*-win/*.zip)" EMG-Assisted-COMAK-windows.zip
+        cp "$(ls dist/*-ubuntu24-linux/*.zip)" EMG-Assisted-COMAK-ubuntu24.zip
+        files="EMG-Assisted-COMAK-windows.zip EMG-Assisted-COMAK-ubuntu24.zip"
+        # The other systems are published only when they were built and passed.
+        if ls dist/*-ubuntu22-linux/*.zip >/dev/null 2>&1; then
+          cp "$(ls dist/*-ubuntu22-linux/*.zip)" EMG-Assisted-COMAK-ubuntu22.zip
+          files="$files EMG-Assisted-COMAK-ubuntu22.zip"
+        fi
+        if ls dist/*-mac-arm64/*.zip >/dev/null 2>&1; then
+          cp "$(ls dist/*-mac-arm64/*.zip)" EMG-Assisted-COMAK-macos-arm64.zip
+          files="$files EMG-Assisted-COMAK-macos-arm64.zip"
+        fi
+        if ls dist/*-mac-x86_64/*.zip >/dev/null 2>&1; then
+          cp "$(ls dist/*-mac-x86_64/*.zip)" EMG-Assisted-COMAK-macos-x86_64.zip
+          files="$files EMG-Assisted-COMAK-macos-x86_64.zip"
+        fi
+        built=$(basename "$(ls dist/*-ubuntu24-linux/*.zip)" -ubuntu24.zip)
+        gh release delete latest --cleanup-tag --yes || true
+        gh release create latest $files \
+          --target "$GITHUB_SHA" --latest \
+          --title "Latest build of EMG-Assisted COMAK (OpenSim 4.6, branch $GITHUB_REF_NAME)" \
+          --notes "Build of EMG-Assisted COMAK on OpenSim 4.6 (branch $GITHUB_REF_NAME, commit $GITHUB_SHA, $built), Release configuration, replaced by every manual run that publishes. Windows: Visual Studio 2022. Linux: Ubuntu 24.04 (and 22.04 when it was built). macOS when it was built."
 
   build_gui:
     name: Build GUI
