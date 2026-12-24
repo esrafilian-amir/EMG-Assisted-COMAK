@@ -5,6 +5,15 @@ on:
   # Started by hand (Actions tab, Run workflow, then choose the branch), and for now also by every push to this branch, so that the merge of
   # OpenSim 4.6 is tested without the Run workflow button (GitHub shows that button only when the workflow file on the default branch has it).
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also build for macOS (Apple chip and Intel). GitHub often has no macOS machine for 15 minutes or more, so the default is off"
+        type: boolean
+        default: false
+      ubuntu22:
+        description: "Also build on Ubuntu 22.04 (its glibc is older, so the programs also run on Ubuntu 22.04, for example in WSL)"
+        type: boolean
+        default: false
   push:
     branches:
       - sync-4.6
@@ -113,6 +122,7 @@ jobs:
         path: opensim-core-${{ steps.configure.outputs.version }}.zip
 
   mac_x86_64:
+    if: ${{ inputs.macos }}
     runs-on: macos-15-intel
     name: Mac x86_64
 
@@ -239,6 +249,7 @@ jobs:
         path: opensim-core-${{ steps.configure.outputs.version }}.zip
 
   mac_arm64:
+    if: ${{ inputs.macos }}
     runs-on: macos-15
     name: Mac Arm64
 
@@ -388,6 +399,7 @@ jobs:
         path: opensim-core-${{ steps.configure.outputs.version }}.zip
 
   ubuntu22:
+    if: ${{ inputs.ubuntu22 }}
     name: Ubuntu 22.04
     runs-on: ubuntu-22.04
 
