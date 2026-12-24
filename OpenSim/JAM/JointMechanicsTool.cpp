@@ -1598,8 +1598,10 @@ void JointMechanicsTool::setupLigamentStorage() {
     }
         
     //Ligament Outputs
-    const Blankevoort1991Ligament& lig0 = _model.
-        updComponentList<Blankevoort1991Ligament>().begin().deref();
+    // The list and its iterator are named: a reference taken from a temporary list is a -Wdangling-reference error with GCC 13.
+    auto ligamentList = _model.updComponentList<Blankevoort1991Ligament>();
+    auto ligamentIter = ligamentList.begin();
+    const Blankevoort1991Ligament& lig0 = ligamentIter.deref();
 
     if (get_ligament_outputs(0) == "all") {
         for (const auto& entry : lig0.getOutputs()) {
