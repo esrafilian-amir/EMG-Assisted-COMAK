@@ -734,7 +734,7 @@ jobs:
         gh release delete latest --cleanup-tag --yes || true
         gh release create latest $files \
           --target "$GITHUB_SHA" --latest \
-          --title "Latest build of EMG-Assisted COMAK (OpenSim 4.6, branch $GITHUB_REF_NAME)" \
+          --title "OpenSim JAM 4.6" \
           --notes "Build of EMG-Assisted COMAK on OpenSim 4.6 (branch $GITHUB_REF_NAME, commit $GITHUB_SHA, $built), Release configuration, replaced by every manual run that publishes. Windows: Visual Studio 2022. Linux: Ubuntu 24.04 (and 22.04 when it was built). macOS when it was built."
 
   build_gui:
